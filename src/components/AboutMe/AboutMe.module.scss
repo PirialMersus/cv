@@ -1,4 +1,4 @@
-@import "./../../../src/assets/scss/commonStyles";
+@import "../../assets/scss/commonStyles";
 
 .container {
   transition: all 1s ease;
@@ -171,7 +171,7 @@
         justify-content: center;
         align-items: center;
         flex-wrap: wrap;
-        background: rgba(0, 0, 0, 0.1) !important;
+        background: rgba(0, 0, 0, 0.1);
         box-shadow: none;
         padding: 24px;
         margin: 24px 0;
@@ -180,7 +180,7 @@
         color: #656c6d;
         line-height: 1.5;
         font-size: 22px;
-        background: #fff !important;
+        background: #fff;
         width: 100%;
         border: 1px solid #ddd;
 
@@ -197,7 +197,7 @@
         }
 
         &.active {
-          background: #ffb400 !important;
+          background: #ffb400;
           color: #fff;
         }
       }
@@ -349,7 +349,7 @@
                   float: left;
                   padding: 0 .75rem;
                   min-height: 1px;
-                  width: 50% !important;
+                  width: 50%;
 
                   .resumeContent {
                     position: relative;

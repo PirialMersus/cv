@@ -1,4 +1,4 @@
-@import "./../../../src/assets/scss/commonStyles";
+@import "../../assets/scss/commonStyles";
 
 .container {
   transition: all 1s ease;
@@ -191,7 +191,7 @@
     bottom: 0;
     right: 0;
     background: #fff;
-    background: -webkit-gradient(linear, 0% 20%, 0% 92%, from(#fff), to(#f9f9f9), color-stop(.1, #fff));
+    background: linear-gradient(to bottom, #fff 20%, #f9f9f9 92%);
     border: 1px solid #ccc;
     box-shadow: 1px 1px 8px rgba(0, 0, 0, 0.1);
     border-bottom-right-radius: 60px 5px;
@@ -207,7 +207,7 @@
     bottom: 0;
     right: 0;
     background: #fff;
-    background: -webkit-gradient(linear, 0% 20%, 0% 100%, from(#f3f3f3), to(#f6f6f6), color-stop(.1, #fff));
+    background: linear-gradient(to bottom, #f3f3f3 20%, #f6f6f6 100%);
     border: 1px solid #ccc;
     box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
     transform: skew(2deg, 2deg) translate(-1px, 2px);
