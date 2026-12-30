@@ -178,7 +178,7 @@ export const MyPortfolio: FC<MyPortfolioProps> = ({ numberOfBlockAfterDelay, set
             </div>
             {!selected ? (
                 <>
-                    <p className={s.galleryIntro}>Here are a few of the projects I&apos;ve worked on. More are available on request.</p>
+                    <p className={s.galleryIntro}>Some of the projects I worked on. More are available on request.</p>
                     <div className={s.imagesContainer} aria-label="Project gallery">
                     {projects.map((project, index) => (
                         <article className={s.card} key={project.title} aria-label={project.title}>

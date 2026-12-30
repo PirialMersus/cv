@@ -11,7 +11,7 @@ beforeEach(() => { Element.prototype.scrollIntoView = jest.fn(); });
 test('the gallery is compact and all project details and links are available after one action', () => {
     renderPortfolio();
     expect(projects).toHaveLength(6);
-    expect(screen.getByText("Here are a few of the projects I've worked on. More are available on request.")).toBeVisible();
+    expect(screen.getByText("Some of the projects I worked on. More are available on request.")).toBeVisible();
     expect(screen.getAllByRole('article')).toHaveLength(6);
     expect(screen.queryAllByRole('link')).toHaveLength(0);
     projects.forEach((project) => {
