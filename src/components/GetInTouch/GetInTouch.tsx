@@ -34,11 +34,11 @@ export const GetInTouch: FC<GetInTouchProps> = ({ numberOfBlockAfterDelay, setNu
             <div className={s.contentRow}>
                 <div className={s.leftSide}>
                     <h6>PHONE</h6>
-                    <span><FontAwesomeIcon icon={faPhone} />{PERSONAL_INFO.phoneRaw}</span>
+                    <span><FontAwesomeIcon icon={faPhone} /><a href={`tel:${PERSONAL_INFO.phoneRaw}`}>{PERSONAL_INFO.phoneRaw}</a></span>
                     <h6>EMAIL</h6>
-                    <span><FontAwesomeIcon icon={faEnvelope} />{PERSONAL_INFO.email}</span>
+                    <span><FontAwesomeIcon icon={faEnvelope} /><a href={`mailto:${PERSONAL_INFO.email}`}>{PERSONAL_INFO.email}</a></span>
                     <h6>TELEGRAM</h6>
-                    <span><FontAwesomeIcon icon={faTelegramPlane} />{PERSONAL_INFO.telegram}</span>
+                    <span><FontAwesomeIcon icon={faTelegramPlane} /><a href={`https://t.me/${PERSONAL_INFO.telegram}`} target="_blank" rel="noopener noreferrer">@{PERSONAL_INFO.telegram}</a></span>
                     <h6>ADDRESS</h6>
                     <span><FontAwesomeIcon icon={faHome} />{PERSONAL_INFO.address}</span>
                     <h6>SOCIAL PROFILES</h6>

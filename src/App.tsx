@@ -61,7 +61,7 @@ export const App: FC = () => {
                                     <ReactTypingEffect
                                         className={s.typedText}
                                         cursor={' '}
-                                        text={['REACT', 'JAVASCRIPT', 'DEVELOPER']}
+                                        text={['REACT', 'NEXT.JS', 'TYPESCRIPT', 'DEVELOPER']}
                                         eraseDelay={1000}
                                         typingDelay={1000}
                                         speed={50}
@@ -77,7 +77,11 @@ export const App: FC = () => {
                     {activeBlockNumber !== BLOCK.ABOUT && (
                         <div
                             className={miniBlockClass}
+                            role="button"
+                            tabIndex={0}
+                            aria-label="About me"
                             onClick={() => setActiveBlockNumber(BLOCK.ABOUT)}
+                            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActiveBlockNumber(BLOCK.ABOUT); } }}
                         >
                             <BigButton firstWord="ABOUT" secondWord="ME" />
                         </div>
@@ -94,7 +98,11 @@ export const App: FC = () => {
                     {activeBlockNumber !== BLOCK.PORTFOLIO && (
                         <div
                             className={miniBlockClass}
+                            role="button"
+                            tabIndex={0}
+                            aria-label="My portfolio"
                             onClick={() => setActiveBlockNumber(BLOCK.PORTFOLIO)}
+                            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActiveBlockNumber(BLOCK.PORTFOLIO); } }}
                         >
                             <BigButton firstWord="MY" secondWord="PORTFOLIO" />
                         </div>
@@ -111,7 +119,11 @@ export const App: FC = () => {
                     {activeBlockNumber !== BLOCK.CONTACT && (
                         <div
                             className={miniBlockClass}
+                            role="button"
+                            tabIndex={0}
+                            aria-label="Get in touch"
                             onClick={() => setActiveBlockNumber(BLOCK.CONTACT)}
+                            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActiveBlockNumber(BLOCK.CONTACT); } }}
                         >
                             <BigButton firstWord="GET" secondWord="IN TOUCH" />
                         </div>

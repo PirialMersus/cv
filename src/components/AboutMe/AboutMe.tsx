@@ -7,16 +7,12 @@ import {
     faBriefcase,
     faCalendar,
     faEdit,
-    faFilePdf,
     faGraduationCap,
     faStar,
-    faStarHalfAlt,
     faUser,
     faSignOutAlt,
 } from '@fortawesome/free-solid-svg-icons';
-import { faStar as faStarEmpty } from '@fortawesome/free-regular-svg-icons';
 import s from './AboutMe.module.scss';
-import cvPdf from '../../doc/Fesenko Gennadii Front.pdf';
 import myPhoto from '../../img/myPhoto.jpg';
 import { BLOCK, BlockId } from '../../constants/blockIds';
 import { PERSONAL_INFO } from '../../constants/personalInfo';
@@ -28,7 +24,7 @@ export interface TabButton {
 
 export interface SkillItem {
     name: string;
-    stars: IconDefinition[];
+    context: string;
 }
 
 export interface AboutMeProps {
@@ -43,18 +39,18 @@ const slideTabButtons: TabButton[] = [
 ];
 
 const skillsList: SkillItem[] = [
-    { name: 'React', stars: [faStar, faStar, faStar, faStarHalfAlt, faStarEmpty] },
-    { name: 'JavaScript', stars: [faStar, faStar, faStar, faStarHalfAlt, faStarEmpty] },
-    { name: 'TypeScript', stars: [faStar, faStar, faStar, faStar, faStarEmpty] },
-    { name: 'Redux, Thunk', stars: [faStar, faStar, faStar, faStar, faStarHalfAlt] },
-    { name: 'LESS, SASS, SCSS', stars: [faStar, faStar, faStar, faStar, faStar] },
-    { name: 'Git, Github', stars: [faStar, faStar, faStarHalfAlt, faStarEmpty, faStarEmpty] },
-    { name: 'Yarn, NPM', stars: [faStar, faStar, faStar, faStar, faStarEmpty] },
-    { name: 'Axios, RestApi', stars: [faStar, faStar, faStarHalfAlt, faStarEmpty, faStarEmpty] },
-    { name: 'HTML, CSS', stars: [faStar, faStar, faStar, faStar, faStarHalfAlt] },
-    { name: 'UnitTesting, TDD', stars: [faStar, faStar, faStarHalfAlt, faStarEmpty, faStarEmpty] },
-    { name: 'Formik, Material-UI', stars: [faStar, faStar, faStar, faStar, faStarEmpty] },
-    { name: 'Storybook', stars: [faStar, faStar, faStar, faStarEmpty, faStarEmpty] },
+    { name: 'React · Next.js', context: 'Frontend applications' },
+    { name: 'JavaScript · TypeScript', context: 'Frontend applications' },
+    { name: 'HTML · CSS · SCSS', context: 'Responsive UI' },
+    { name: 'REST API · Axios', context: 'API integration' },
+    { name: 'Git · GitHub', context: 'Team and personal projects' },
+    { name: 'NPM · Yarn', context: 'Development tooling' },
+    { name: 'Node.js · Express', context: 'Personal backend projects' },
+    { name: 'MongoDB · Firestore', context: 'Personal projects' },
+    { name: 'Telegram Bot API', context: 'Personal automation projects' },
+    { name: 'Cloudflare Workers · D1', context: 'Personal automation projects' },
+    { name: 'Vitest · automated tests', context: 'Personal projects' },
+    { name: 'AI API integration', context: 'Personal automation projects' },
 ];
 
 export const AboutMe: FC<AboutMeProps> = ({ numberOfBlockAfterDelay, setNumberOfActiveBlock }) => {
@@ -106,8 +102,8 @@ export const AboutMe: FC<AboutMeProps> = ({ numberOfBlockAfterDelay, setNumberOf
                             <li><span className={s.fontWeight_700}>Skype: </span>{PERSONAL_INFO.skype}</li>
                         </ul>
                     </div>
-                    <a href={cvPdf} className={s.btn} download aria-label="Download CV PDF">
-                        Download CV <FontAwesomeIcon icon={faFilePdf} />
+                    <a href={PERSONAL_INFO.githubUrl} className={s.btn} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+                        GitHub profile
                     </a>
                     <a
                         href={PERSONAL_INFO.instagramUrl}
@@ -144,17 +140,12 @@ export const AboutMe: FC<AboutMeProps> = ({ numberOfBlockAfterDelay, setNumberOf
                             <div className={s.resumeCardBody}>
                                 <div className={s.experience}>
                                     <div className={s.resumeContent}>
-                                        <h6>WORKING AS A FRONTEND DEVELOPER AT <span>ATLANTA COMPANY</span></h6>
+                                        <h6>FRONTEND DEVELOPER · <span>ATLANTA.UA</span></h6>
                                         <span className={s.date}>
-                                            <FontAwesomeIcon icon={faCalendar} /> <span>2021, august - now</span>
+                                            <FontAwesomeIcon icon={faCalendar} /> <span>Team project · contributions through 2024</span>
                                         </span>
                                         <p>
-                                            I am working with Redux, React/Redux, axios, Material-UI library,
-                                            Hooks, TypeScript. Also I am creating Rest API. Refactoring, bug fixing,
-                                            migrating to TypeScript, registration and login form creation, custom
-                                            components development, jest testing, storybook. JavaScript,
-                                            TypeScript, React/Redux, RestAPI. As a result, I am improving my
-                                            technical and soft skills
+                                            Worked on the real estate platform with React, Next.js, TypeScript, Axios and REST API integration. Contributed to property cards and detail pages, regional listings, filters, forms, reusable components, refactoring and bug fixes.
                                         </p>
                                     </div>
                                     <span className={s.separator} />
@@ -165,7 +156,6 @@ export const AboutMe: FC<AboutMeProps> = ({ numberOfBlockAfterDelay, setNumberOf
                                         </span>
                                         <p>
                                             - Learned how to work in a team<br />
-                                            - Learned how to work with CRM systems<br />
                                             - Studied coding for myself
                                         </p>
                                     </div>
@@ -183,9 +173,9 @@ export const AboutMe: FC<AboutMeProps> = ({ numberOfBlockAfterDelay, setNumberOf
                                     <div className={s.resumeContent}>
                                         <h6><span>IT INCUBATOR</span> BACKEND DEVELOPMENT COURSES</h6>
                                         <span className={s.date}>
-                                            <FontAwesomeIcon icon={faCalendar} /> <span>2022, April - in process...</span>
+                                            <FontAwesomeIcon icon={faCalendar} /> <span>Backend coursework</span>
                                         </span>
-                                        <p>Express, NestJS, Swagger, MongoDB, PostgreSQL, Microservices, RabbitMQ, WebSocket, DevOps basics</p>
+                                        <p>Node.js, Express, MongoDB and backend development fundamentals</p>
                                     </div>
                                     <span className={s.separator} />
                                     <div className={s.resumeContent}>
@@ -194,11 +184,7 @@ export const AboutMe: FC<AboutMeProps> = ({ numberOfBlockAfterDelay, setNumberOf
                                             <FontAwesomeIcon icon={faCalendar} /> <span>2020-2021</span>
                                         </span>
                                         <p>
-                                            Props (attributes); ECMAScript; Components; connect; Class Components;
-                                            Redux-thunk; State vs Redux; HOC; Methods of lifecycle; babel;
-                                            create-react-app; Hooks; Presentational & ContainerComponents;
-                                            bind; TypeScript; RestAPI; Vanilla JS; Storybook; Ant Design; Jest;
-                                            Snapshot; Testing; MaterialUI
+                                            JavaScript, React components and hooks, TypeScript, HTML/CSS and REST API fundamentals
                                         </p>
                                     </div>
                                     <span className={s.separator} />
@@ -228,11 +214,7 @@ export const AboutMe: FC<AboutMeProps> = ({ numberOfBlockAfterDelay, setNumberOf
                                             <div className={s.col} key={skill.name}>
                                                 <div className={s.resumeContent}>
                                                     <h6>{skill.name}</h6>
-                                                    <p>
-                                                        {skill.stars.map((starIcon, starIndex) => (
-                                                            <FontAwesomeIcon icon={starIcon} key={starIndex} />
-                                                        ))}
-                                                    </p>
+                                                    <p>{skill.context}</p>
                                                 </div>
                                             </div>
                                         ))}

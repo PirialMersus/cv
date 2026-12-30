@@ -1,8 +1,9 @@
 @import "../../assets/scss/commonStyles";
 
 .container {
-  padding-top: 50px;
-  max-height: 100%;
+  padding: 50px 0 28px;
+  min-height: 100%;
+  container-type: inline-size;
   max-width: 100%;
   transition: all 1s ease;
   opacity: 0;
@@ -19,15 +20,20 @@
   }
 
   .contentRow {
-    padding: 0 24px;
-    display: flex;
-    max-height: max-content;
+    padding: 0 clamp(14px, 3vw, 30px);
+    display: grid;
+    grid-template-columns: minmax(205px, 31%) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 36px);
+    align-items: start;
+    max-width: 1200px;
+    margin: 0 auto;
 
     .leftSide {
       padding: 18px;
       border: 1px solid #ddd;
       background: #f2f2f2;
-      min-width: 250px;
+      min-width: 0;
+      overflow-wrap: anywhere;
 
       > h6 {
         margin: 18px 0;
@@ -42,6 +48,8 @@
       }
 
       > span {
+        overflow-wrap: anywhere;
+        a { color: #333; &:hover { text-decoration: underline; } }
         svg {
           color: rgba(0, 0, 0, .2);
           font-size: 16px;
@@ -91,8 +99,8 @@
     }
 
     .rightSide {
-      padding: 0 1.5rem;
-      position: relative;
+      padding: 8px 0 0;
+      min-width: 0;
 
       h6 {
         font-weight: 700;
@@ -120,13 +128,14 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .container {
     .contentRow {
-      display: block;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
 
       .leftSide {
-        margin-bottom: 50px;
+        margin-bottom: 0;
       }
 
       .rightSide {
@@ -140,4 +149,7 @@
       right: 20px;
     }
   }
+}
+@container (max-width: 620px) {
+  .container .contentRow { grid-template-columns: minmax(0, 1fr); gap: 26px; .rightSide { padding: 0; } }
 }

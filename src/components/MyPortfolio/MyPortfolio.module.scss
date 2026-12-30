@@ -1,282 +1,179 @@
+// src/components/MyPortfolio/MyPortfolio.module.scss
 @import "../../assets/scss/commonStyles";
 
 .container {
-  transition: all 1s ease;
   position: relative;
   opacity: 0;
   visibility: hidden;
+  transition: opacity 1s ease;
+  min-height: 100%;
+  padding: 0 clamp(15px, 3.5vw, 35px) 36px;
   overflow: hidden;
-
-  &.visible {
-    opacity: 1;
-    visibility: visible;
-    overflow: hidden;
-  }
-
-  h2 {
-    font-size: 55px;
-    color: #666;
-    text-align: center;
-    font-weight: 400;
-    margin: 2.3733333333rem 0 1.424rem 0;
-
-    span:nth-child(2) {
-      color: #ffb400;
-    }
-  }
-
-  .divideLineBlock {
-    @include divideLineBlock;
-  }
-
-  .imagesContainer {
-    height: 100%;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    transform-style: preserve-3d;
-    padding-bottom: 20px;
-    transition: all 1s cubic-bezier(0.37, 0, 0.63, 1);
-
-    &.onActiveSlider {
-      transform: translateX(100%);
-      visibility: hidden;
-      opacity: 0;
-      height: max-content;
-      position: absolute;
-    }
-
-    .card {
-      height: 320px;
-      width: 320px;
-      position: relative;
-      margin: 20px;
-      perspective: 1000px;
-      cursor: pointer;
-
-      &:hover {
-        .box {
-          transform: rotateY(180deg);
-        }
-      }
-
-      .box {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        transform-style: preserve-3d;
-        transition: 1s ease;
-
-        .imgBx {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-
-          img {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-          }
-        }
-
-        .contentBx {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background-color: #333;
-          backface-visibility: hidden;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          transform-style: preserve-3d;
-          transform: rotateY(180deg);
-
-          div {
-            transform-style: preserve-3d;
-            padding: 20px;
-            background: linear-gradient(45deg, #fe8a81, #ffeb3b);
-            transform: translateZ(100px);
-            width: 60%;
-            height: 40%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            h3 {
-              text-align: center;
-              color: #fff;
-              font-size: 30px;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .sliderWrapper {
-    height: 100%;
-    width: 100%;
-    z-index: 5;
-    position: absolute;
-    left: -100%;
-    top: 200px;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 1s cubic-bezier(0.37, 0, 0.63, 1);
-
-    &.activeSlider {
-      height: 100%;
-      width: 100%;
-      left: 0;
-      opacity: 1;
-      visibility: visible;
-      position: static;
-      animation: slider_appear 1s cubic-bezier(0.37, 0, 0.63, 1);
-    }
-  }
-
-  .closeButton {
-    position: absolute;
-    top: 32px;
-    right: 48px;
-    width: 30px;
-    cursor: pointer;
-    z-index: 100;
-    color: #656c6d;
-    background-color: rgba(255, 255, 255, 0.7);;
-    border-radius: 5px;
-
-    svg {
-      width: 100%;
-      height: 100%;
-      transition: color 0.3s ease;
-
-      &:hover {
-        color: #ffb400;
-      }
-    }
-  }
+  &.visible { opacity: 1; visibility: visible; }
+  h2 { font-size: clamp(30px, 4vw, 55px); color: #666; text-align: center; font-weight: 400; line-height: 1.2; margin: 2.3733333333rem 28px 1.424rem; span:nth-child(2) { color: #ffb400; } }
+  .divideLineBlock { @include divideLineBlock; margin: 26px auto 32px; }
 }
 
-.sliderDescriptionBackground {
+.galleryIntro { font-size: 14px; color: #77716a; line-height: 1.5; text-align: center; margin: -6px auto 22px; max-width: 620px; }
+.imagesContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 320px));
+  justify-content: center;
+  align-items: start;
+  gap: 36px clamp(20px, 3vw, 32px);
+  max-width: 1060px;
+  margin: 0 auto;
+}
+.card { min-width: 0; width: 100%; }
+.cardButton {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 3px;
+  outline-offset: 5px;
+}
+.imageWindow {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  perspective: 1000px;
+  isolation: isolate;
+}
+.flipBox {
   position: absolute;
-  z-index: 100;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 40%;
-  height: 40%;
-  background-color: #fff;
-  padding-right: 20px;
-  border: 1px solid #ccc;
-  box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);
-
-  &:before {
-    content: '';
-    width: 98%;
-    z-index: -1;
-    height: 100%;
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    background: #fff;
-    background: linear-gradient(to bottom, #fff 20%, #f9f9f9 92%);
-    border: 1px solid #ccc;
-    box-shadow: 1px 1px 8px rgba(0, 0, 0, 0.1);
-    border-bottom-right-radius: 60px 5px;
-    transform: skew(2deg, 2deg) translate(3px, 8px);
-  }
-
-  &:after {
-    content: '';
-    width: 98%;
-    z-index: -1;
-    height: 98%;
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    background: #fff;
-    background: linear-gradient(to bottom, #f3f3f3 20%, #f6f6f6 100%);
-    border: 1px solid #ccc;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
-    transform: skew(2deg, 2deg) translate(-1px, 2px);
-    padding: 20px;
-  }
-
-  .sliderTitle {
-    font-size: 20px;
-    transform: skew(2deg, 2deg);
-    margin-bottom: 10px;
-  }
-
-  .sliderLine {
-    width: 100%;
-    height: 1px;
-    background-color: #111111;
-    transform: skew(2deg, 2deg);
-    margin-bottom: 10px;
-  }
-
-  .sliderDescription {
-    transform: skew(2deg, 2deg);
-    margin-bottom: 10px;
-  }
-
-  .links {
-    a {
-      transform: skew(2deg, 2deg);
-      color: #ffb400;
-      text-shadow: 1px 0 1px #fff,
-      0 1px 1px #fff,
-      -1px 0 1px #fff,
-      0 -1px 1px #fff;
-    }
-  }
-
+  display: block;
+  inset: 0;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform .78s cubic-bezier(.33, 0, .25, 1);
+  will-change: transform;
 }
-
-@keyframes slider_appear {
-  0% {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-
-  100% {
-    transform: translateX(0);
-    opacity: 1;
+.frontFace, .backFace {
+  position: absolute;
+  display: flex;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 7px 18px rgba(34,34,34,.13);
+  border-radius: 3px;
+}
+.frontFace {
+  background: #f1efed;
+  overflow: hidden;
+  border: 1px solid rgba(40,40,40,.08);
+  transform: rotateY(0deg) translateZ(1px);
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+}
+.backFace {
+  background: #333;
+  transform: rotateY(180deg) translateZ(1px);
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+.backPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  width: 72%;
+  min-height: 45%;
+  padding: 18px 12px;
+  background: linear-gradient(45deg, #fe8a81, #ffeb3b);
+  color: #362626;
+  box-shadow: 0 14px 25px rgba(0,0,0,.38);
+  transform: translateZ(40px);
+  transform-style: preserve-3d;
+  text-align: center;
+  strong { font-size: clamp(22px, 2.15vw, 30px); font-weight: 750; line-height: 1.18; overflow-wrap: anywhere; }
+}
+.backLink { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.4; font-weight: 700; }
+.cardCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 13px;
+  width: 100%;
+  min-height: 68px;
+  padding: 14px 2px 12px;
+  border-bottom: 1px solid #eee9e3;
+}
+.cardText { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.cardTitle { color: #333; font-size: clamp(18px, 1.5vw, 21px); font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
+.cardType { color: #77716a; font-size: 12px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.cardArrow {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #e4ddd1;
+  display: grid;
+  place-items: center;
+  color: #926400;
+  background: #fff;
+  font-size: 12px;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+@media (hover: hover) and (pointer: fine) { .cardButton:hover .flipBox { transform: rotateY(180deg); } }
+.cardButton:focus-visible .flipBox { transform: rotateY(180deg); }
+.cardButton:hover .cardArrow, .cardButton:focus-visible .cardArrow { background: #ffb400; border-color: #ffb400; color: #332300; }
+.type { color: #835e00; text-transform: uppercase; letter-spacing: .07em; font-size: 11px; font-weight: 700; line-height: 1.45; }
+.detailHeader h3 { font-size: clamp(25px, 3vw, 32px); color: #333; margin: 4px 0 0; line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; }
+.tech { display: flex; flex-wrap: wrap; gap: 5px; padding: 0; margin: 3px 0 0;
+  li { font-size: 11px; color: #555; background: #f4f3f2; border: 1px solid #e6e3df; border-radius: 2px; padding: 3px 6px; line-height: 1.45; }
+}
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0;
+  a { display: inline-flex; align-items: center; gap: 5px; color: #6c4c00; text-decoration: none; font-size: 12px; font-weight: 700; padding: 8px 9px; border: 1px solid #e1c16a; border-radius: 2px; line-height: 1.3; min-height: 34px;
+    &:hover { background: #fff5d4; }
+    svg { font-size: 10px; }
   }
 }
-
+.backButton, .projectNavigation button { border: 1px solid #ffb400; color: #332300; background: #ffb400; border-radius: 2px; cursor: pointer; padding: 8px 10px; min-height: 34px; font-size: 12px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; justify-content: center; line-height: 1.3;
+  &:hover:not(:disabled) { background: #ffd15a; }
+  &:disabled { cursor: not-allowed; opacity: .4; }
+}
+.cardButton:focus-visible, .links a:focus-visible, .screenshotActions a:focus-visible, .backButton:focus-visible, .gallery button:focus-visible, .projectNavigation button:focus-visible, .closeButton:focus-visible { outline: 3px solid #935e00; outline-offset: 3px; }
+.projectDetail { max-width: 970px; margin: 0 auto; outline: none; perspective: 1200px; }
+.detailHeader { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 20px; margin: 0 0 20px; > div:first-child { min-width: 0; } }
+.detailSpread { transform-origin: 0 50%; animation: unfold .66s cubic-bezier(.16,.8,.22,1) both; }
+.backButton { margin-bottom: 18px; padding: 10px 14px; }
+.screenshotPanel { display: flex; flex-direction: column; min-width: 0; }
+.figure { margin: 0; border: 1px solid #eee4cb; overflow: hidden; border-radius: 2px; background: #f5f3f0; transform-origin: 0 50%; animation: screenshotFold .46s cubic-bezier(.16,.8,.22,1) both;
+  picture { display: block; }
+  img { width: 100%; height: auto; display: block; object-fit: contain; }
+  figcaption { font-size: 12px; color: #666; text-align: center; padding: 10px; background: #fff; }
+}
+.screenshotActions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 12px 0 0; color: #716e67; font-size: 12px; line-height: 1.5; a { display: inline-flex; align-items: center; gap: 6px; color: #835e00; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; min-height: 30px; } }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr)); gap: 12px; margin: 14px 0 20px; max-width: 720px;
+  button { display: flex; flex-direction: column; gap: 6px; cursor: pointer; padding: 4px; background: #fff; border: 2px solid #e5e1da; border-radius: 3px; min-width: 0; text-align: left; font: inherit; color: #4e4e4e; img { width: 100%; display: block; aspect-ratio: 8 / 5; object-fit: cover; } span { display: block; font-size: 11px; line-height: 1.35; padding: 2px 2px 4px; overflow-wrap: anywhere; } &.activeThumb { border-color: #ffb400; } }
+}
+.detailBody { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; padding: 0 0 4px; color: #656c6d; > p { font-size: 15px; line-height: 1.65; } }
+.detailSummary { font-size: 18px !important; font-weight: 650; color: #333; line-height: 1.4 !important; }
+.projectNavigation { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #eee; padding-top: 17px; align-items: center; span { font-size: 14px; color: #666; } }
+.closeButton { position: absolute; top: 31px; right: clamp(16px, 3vw, 28px); width: 29px; height: 29px; cursor: pointer; z-index: 10; color: #656c6d; background: rgba(255,255,255,.8); border: 0; border-radius: 5px; font-size: 25px;
+  &:hover { color: #b47e00; }
+}
+@keyframes unfold { from { opacity: 0; transform: perspective(1200px) rotateY(-48deg) translateX(-18px); } to { opacity: 1; transform: perspective(1200px) rotateY(0deg) translateX(0); } }
+@keyframes screenshotFold { from { opacity: .3; transform: perspective(1200px) rotateY(-28deg); } to { opacity: 1; transform: perspective(1200px) rotateY(0deg); } }
+@media (max-width: 700px) { .screenshotPanel .gallery { order: -2; } .screenshotPanel .screenshotActions { order: -1; margin: 0 0 12px; } }
 @media (max-width: 600px) {
-  .container {
-    h2 {
-      font-size: $h2FontSizeFor600Scr;
-    }
-
-    .closeButton {
-      width: 20px;
-      top: 20px;
-      right: 20px;
-    }
-  }
+  .container { h2 { font-size: $h2FontSizeFor600Scr; } .divideLineBlock { margin: 24px auto 28px; } }
+  .closeButton { width: 23px; height: 23px; font-size: 21px; top: 21px; right: 14px; }
+  .imagesContainer { gap: 28px 15px; }
+  .cardCaption { min-height: 62px; padding: 11px 1px; }
 }
-
-@media (max-width: 400px) {
-  .container {
-    h2 {
-      padding-left: 20px;
-      padding-right: 20px;
-    }
-  }
+@media (hover: none) and (pointer: coarse) { .links a, .screenshotActions a, .backButton, .projectNavigation button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) {
+  .container, .flipBox, .detailSpread, .figure, .cardArrow { transition: none !important; animation: none !important; }
+  .cardButton:hover .flipBox, .cardButton:focus-visible .flipBox { transform: none !important; }
+  .backFace { display: none; }
 }

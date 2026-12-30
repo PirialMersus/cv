@@ -176,6 +176,8 @@
             }
           }
 
+          &[role="button"] { cursor: pointer; &:focus-visible { outline: 3px solid #b47e00; outline-offset: -3px; } }
+
           &.visible {
             opacity: 1;
             visibility: visible;

@@ -30,10 +30,10 @@ export const PERSONAL_INFO: PersonalInformation = {
     email: 'pirialmersus@gmail.com',
     spokenLanguages: 'Russian - English',
     skype: 'pirial_mersus',
-    telegram: 'pirial_gena',
+    telegram: 'pirial_mersus',
     instagramUrl: 'https://www.instagram.com/gennadii_yds/',
     facebookUrl: 'https://www.facebook.com/profile.php?id=100006915912945',
     linkedinUrl: 'https://www.linkedin.com/in/fesenko-gennadii-578b46161/',
     githubUrl: 'https://github.com/PirialMersus',
-    summary: 'Versatile Front-End Developer with experience implementing web apps and internal frameworks, specializing in SPA development utilizing React ecosystem.',
+    summary: 'Frontend developer focused on React, Next.js and TypeScript. Contributed to a production real estate website, and build personal web applications, Telegram bots and automation tools with Node.js, MongoDB and AI APIs.',
 };

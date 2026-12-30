@@ -1,189 +1,110 @@
-import React, { FC, useState } from 'react';
+// src/components/Form/Form.tsx
+import React, { ChangeEvent, FC, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import classNames from 'classnames';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser } from '@fortawesome/free-solid-svg-icons/faUser';
-import { faEnvelope } from '@fortawesome/free-solid-svg-icons/faEnvelope';
-import { faComments } from '@fortawesome/free-solid-svg-icons/faComments';
+import { faUser, faEnvelope, faComments, faCheckCircle, faExclamationCircle } from '@fortawesome/free-solid-svg-icons';
 import { faTelegramPlane } from '@fortawesome/free-brands-svg-icons/faTelegramPlane';
-import { useFormik } from 'formik';
-import emailjs from 'emailjs-com';
+import { DeliveryResult, EMPTY_VALUES, FormValues, getPendingDelivery, MAX_MESSAGE_LENGTH, normalizeContact, PendingDelivery, startContactDelivery, validateContact } from './contactDelivery';
+import { PERSONAL_INFO } from '../../constants/personalInfo';
 import s from './Form.module.scss';
-
-export interface FormValues {
-    name: string;
-    email: string;
-    message: string;
-}
-
-export interface FormErrors {
-    name?: string;
-    email?: string;
-    message?: string;
-}
-
-const ACTIVE_FIELD = {
-    NONE: '',
-    NAME: 'name',
-    EMAIL: 'email',
-    MESSAGE: 'message',
-} as const;
-
-type ActiveFieldType = typeof ACTIVE_FIELD[keyof typeof ACTIVE_FIELD];
-
-const SUBMIT_STATUS = {
-    IDLE: 'idle',
-    SUCCESS: 'success',
-    ERROR: 'error',
-} as const;
-
-type SubmitStatusType = typeof SUBMIT_STATUS[keyof typeof SUBMIT_STATUS];
-
+export type { FormValues, FormErrors } from './contactDelivery';
+type Field = keyof FormValues;
+type FormStatus = 'idle' | 'pending' | 'success' | 'error';
+const FIELDS: Field[] = ['name', 'email', 'message'];
+const ALL_TOUCHED = { name: true, email: true, message: true };
+const FAILURE_MESSAGES: Record<Exclude<DeliveryResult, { ok: true }>['kind'], string> = {
+    timeout: 'The email service took too long to respond. Delivery could not be confirmed. Your message is still here; you can try again.',
+    network: 'A connection problem prevented confirmation. Your message is still here. Check your connection and try again.',
+    rate: 'The email service is temporarily busy. Wait a moment before trying again.',
+    provider: 'The email service could not send or confirm your message. Your text is still here. Please try again.',
+    unconfirmed: 'The email service returned an unexpected response. Delivery could not be confirmed. Your message is still here; you can try again.',
+};
 export const Form: FC = () => {
-    const [activeField, setActiveField] = useState<ActiveFieldType>(ACTIVE_FIELD.NONE);
-    const [submitStatus, setSubmitStatus] = useState<SubmitStatusType>(SUBMIT_STATUS.IDLE);
-    const [emailjsErrorText, setEmailjsErrorText] = useState<string>('');
-
-    const formik = useFormik<FormValues>({
-        initialValues: {
-            name: '',
-            email: '',
-            message: '',
-        },
-        validate: (values: FormValues) => {
-            const errors: FormErrors = {};
-            if (!values.name) {
-                errors.name = 'Required';
-            }
-            if (!values.email) {
-                errors.email = 'Required';
-            } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i.test(values.email)) {
-                errors.email = 'Invalid email address';
-            }
-            if (values.message.length === 0) {
-                errors.message = 'Enter the message';
-            } else if (values.message.length > 300) {
-                errors.message = 'Message is too long';
-            }
-            return errors;
-        },
-        onSubmit: async (values: FormValues, { resetForm }) => {
-            setSubmitStatus(SUBMIT_STATUS.IDLE);
-            try {
-                const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID || '';
-                const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_ID || '';
-                const userId = process.env.REACT_APP_EMAILJS_USER_ID || '';
-
-                await emailjs.send(
-                    serviceId,
-                    templateId,
-                    values as unknown as Record<string, unknown>,
-                    userId
-                );
-                setSubmitStatus(SUBMIT_STATUS.SUCCESS);
-                resetForm();
-            } catch (error: unknown) {
-                setSubmitStatus(SUBMIT_STATUS.ERROR);
-                const typedError = error as { text?: string; message?: string };
-                setEmailjsErrorText(typedError?.text || typedError?.message || 'Unknown error');
-            }
-        },
-    });
-
-    const getIconColor = (fieldName: ActiveFieldType): string =>
-        activeField === fieldName ? '#ffb400' : '#ccc';
-
+    const resumed = useRef(getPendingDelivery());
+    const [values, setValues] = useState<FormValues>(resumed.current?.values ?? EMPTY_VALUES);
+    const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
+    const [activeField, setActiveField] = useState<Field | ''>('');
+    const [status, setStatus] = useState<FormStatus>(resumed.current ? 'pending' : 'idle');
+    const [failure, setFailure] = useState('');
+    const mounted = useRef(true);
+    const submitting = useRef(Boolean(resumed.current));
+    const statusRef = useRef<HTMLDivElement>(null);
+    const nameRef = useRef<HTMLInputElement>(null);
+    const emailRef = useRef<HTMLInputElement>(null);
+    const messageRef = useRef<HTMLTextAreaElement>(null);
+    const errors = validateContact(values);
+    const pending = status === 'pending';
+    const success = status === 'success';
+    const watchDelivery = useCallback((delivery: PendingDelivery): void => {
+        void delivery.promise.then((result) => {
+            submitting.current = false;
+            if (!mounted.current) return;
+            if (result.ok) { setValues(EMPTY_VALUES); setTouched({}); setActiveField(''); setFailure(''); setStatus('success'); }
+            else { setFailure(FAILURE_MESSAGES[result.kind]); setStatus('error'); }
+        });
+    }, []);
+    useEffect(() => { mounted.current = true; if (resumed.current) watchDelivery(resumed.current); return () => { mounted.current = false; }; }, [watchDelivery]);
+    useEffect(() => { if (status === 'success' || status === 'error') statusRef.current?.focus(); }, [status]);
+    const updateField = (field: Field) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+        if (submitting.current) return;
+        const value = event.target.value;
+        setValues((current) => ({ ...current, [field]: value }));
+        if (status === 'success' || status === 'error') { setFailure(''); setStatus('idle'); }
+    };
+    const blurField = (field: Field): void => { setActiveField(''); if (!submitting.current && values[field].length > 0) setTouched((current) => ({ ...current, [field]: true })); };
+    const fieldError = (field: Field): string | undefined => touched[field] ? errors[field] : undefined;
+    const submit = (event: FormEvent<HTMLFormElement>): void => {
+        event.preventDefault();
+        if (submitting.current || status === 'success') return;
+        const normalized = normalizeContact(values);
+        const validation = validateContact(normalized);
+        const firstInvalid = FIELDS.find((field) => validation[field]);
+        if (firstInvalid) {
+            setTouched(ALL_TOUCHED); setStatus('idle'); setFailure('');
+            ({ name: nameRef, email: emailRef, message: messageRef })[firstInvalid].current?.focus();
+            return;
+        }
+        submitting.current = true; setFailure(''); setStatus('pending'); setTouched({});
+        const delivery = startContactDelivery(normalized); setValues(delivery.values); watchDelivery(delivery);
+    };
+    const errorNode = (field: Field) => fieldError(field) && <div id={`contact-${field}-error`} className={s.fieldError} role="alert">{fieldError(field)}</div>;
+    const describedBy = (field: Field): string | undefined => [fieldError(field) ? `contact-${field}-error` : '', field === 'message' ? 'contact-message-hint' : ''].filter(Boolean).join(' ') || undefined;
+    const getIconColor = (field: Field): string => activeField === field ? '#b47e00' : '#a6aaab';
     return (
-        <form className={s.form} noValidate autoComplete="off" onSubmit={formik.handleSubmit}>
+        <form className={s.form} autoComplete="on" noValidate onSubmit={submit} aria-label="Contact form">
             <div className={s.inputField}>
-                <FontAwesomeIcon
-                    icon={faUser}
-                    style={{ color: getIconColor(ACTIVE_FIELD.NAME) }}
-                />
+                <FontAwesomeIcon icon={faUser} aria-hidden="true" style={{ color: getIconColor('name') }} />
                 <div className={s.inputContainer}>
-                    <input
-                        type="text"
-                        placeholder="Your Name"
-                        aria-label="Your Name"
-                        className={s.customInput}
-                        onFocus={() => setActiveField(ACTIVE_FIELD.NAME)}
-                        onBlur={(e) => {
-                            setActiveField(ACTIVE_FIELD.NONE);
-                            formik.handleBlur(e);
-                        }}
-                        onChange={formik.handleChange}
-                        value={formik.values.name}
-                        name="name"
-                    />
-                    {formik.touched.name && formik.errors.name && (
-                        <div className={s.fieldError}>{formik.errors.name}</div>
-                    )}
+                    <label htmlFor="contact-name">Your name</label>
+                    <input ref={nameRef} id="contact-name" type="text" name="name" placeholder="Your name" autoComplete="name" required className={classNames(s.customInput, { [s.invalid]: fieldError('name') })} onFocus={() => setActiveField('name')} onBlur={() => blurField('name')} onChange={updateField('name')} value={values.name} readOnly={pending} aria-invalid={Boolean(fieldError('name'))} aria-describedby={describedBy('name')} />
+                    {errorNode('name')}
                 </div>
             </div>
-
             <div className={s.inputField}>
-                <FontAwesomeIcon
-                    icon={faEnvelope}
-                    style={{ color: getIconColor(ACTIVE_FIELD.EMAIL) }}
-                />
+                <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" style={{ color: getIconColor('email') }} />
                 <div className={s.inputContainer}>
-                    <input
-                        type="email"
-                        placeholder="Your Email"
-                        aria-label="Your Email"
-                        className={s.customInput}
-                        onFocus={() => setActiveField(ACTIVE_FIELD.EMAIL)}
-                        onBlur={(e) => {
-                            setActiveField(ACTIVE_FIELD.NONE);
-                            formik.handleBlur(e);
-                        }}
-                        onChange={formik.handleChange}
-                        value={formik.values.email}
-                        name="email"
-                    />
-                    {formik.touched.email && formik.errors.email && (
-                        <div className={s.fieldError}>{formik.errors.email}</div>
-                    )}
+                    <label htmlFor="contact-email">Your email</label>
+                    <input ref={emailRef} id="contact-email" type="email" name="email" placeholder="you@example.com" autoComplete="email" inputMode="email" required className={classNames(s.customInput, { [s.invalid]: fieldError('email') })} onFocus={() => setActiveField('email')} onBlur={() => blurField('email')} onChange={updateField('email')} value={values.email} readOnly={pending} aria-invalid={Boolean(fieldError('email'))} aria-describedby={describedBy('email')} />
+                    {errorNode('email')}
                 </div>
             </div>
-
             <div className={s.inputField}>
-                <FontAwesomeIcon
-                    icon={faComments}
-                    style={{ color: getIconColor(ACTIVE_FIELD.MESSAGE) }}
-                />
+                <FontAwesomeIcon icon={faComments} aria-hidden="true" style={{ color: getIconColor('message') }} />
                 <div className={s.inputContainer}>
-                    <textarea
-                        placeholder="Your Comment"
-                        aria-label="Your Comment"
-                        rows={2}
-                        className={s.customTextarea}
-                        onFocus={() => setActiveField(ACTIVE_FIELD.MESSAGE)}
-                        onBlur={(e) => {
-                            setActiveField(ACTIVE_FIELD.NONE);
-                            formik.handleBlur(e);
-                        }}
-                        onChange={formik.handleChange}
-                        value={formik.values.message}
-                        name="message"
-                    />
-                    {formik.touched.message && formik.errors.message && (
-                        <div className={s.fieldError}>{formik.errors.message}</div>
-                    )}
+                    <label htmlFor="contact-message">Your message</label>
+                    <textarea ref={messageRef} id="contact-message" name="message" placeholder="How can I help?" rows={4} required className={classNames(s.customTextarea, { [s.invalid]: fieldError('message') })} onFocus={() => setActiveField('message')} onBlur={() => blurField('message')} onChange={updateField('message')} value={values.message} readOnly={pending} aria-invalid={Boolean(fieldError('message'))} aria-describedby={describedBy('message')} />
+                    <div id="contact-message-hint" className={classNames(s.hint, { [s.overLimit]: values.message.trim().length > MAX_MESSAGE_LENGTH })}>{values.message.trim().length} / {MAX_MESSAGE_LENGTH} characters</div>
+                    {errorNode('message')}
                 </div>
             </div>
-
-            {submitStatus === SUBMIT_STATUS.SUCCESS && (
-                <div className={s.submitSuccess}>Message sent successfully!</div>
-            )}
-            {submitStatus === SUBMIT_STATUS.ERROR && (
-                <div className={s.submitError}>
-                    Something went wrong: {emailjsErrorText || 'Please try again.'}
-                </div>
-            )}
-
-            <button type="submit" className={s.btn} aria-label="Send message">
-                <span>Send message</span>
-                <FontAwesomeIcon icon={faTelegramPlane} />
+            <button type="submit" className={classNames(s.btn, { [s.sent]: success })} disabled={pending || success} aria-busy={pending} aria-label={pending ? 'Sending message' : success ? 'Message sent' : status === 'error' ? 'Try again' : 'Send message'}>
+                {pending ? <><span className={s.spinner} aria-hidden="true" /> <span>Sending…</span></> : success ? <><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /> <span>Message sent</span></> : <><span>{status === 'error' ? 'Try again' : 'Send message'}</span> <FontAwesomeIcon icon={faTelegramPlane} aria-hidden="true" /></>}
             </button>
+            <div className={s.feedbackSlot} aria-live="polite" aria-atomic="true">
+                {pending && <div className={classNames(s.feedback, s.pending)} role="status">Sending your message. Please wait.</div>}
+                {success && <div ref={statusRef} tabIndex={-1} className={classNames(s.feedback, s.success)} role="status"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /><span><strong>Message sent successfully!</strong><br />Thank you. You can send another message by typing in the form.</span></div>}
+                {status === 'error' && <div ref={statusRef} tabIndex={-1} className={classNames(s.feedback, s.error)} role="alert"><FontAwesomeIcon icon={faExclamationCircle} aria-hidden="true" /><span>{failure} <a href={`mailto:${PERSONAL_INFO.email}`}>Email me directly.</a></span></div>}
+            </div>
         </form>
     );
 };
